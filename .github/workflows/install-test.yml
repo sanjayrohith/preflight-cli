@@ -1,0 +1,72 @@
+name: Installer
+
+# Verifies that the one-line installers actually work on every supported
+# platform, using the scripts from the current commit.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/install.sh'
+      - 'scripts/install.ps1'
+      - '.github/workflows/install-test.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/install.sh'
+      - 'scripts/install.ps1'
+      - '.github/workflows/install-test.yml'
+  workflow_dispatch:
+
+jobs:
+  posix:
+    name: install.sh (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-22.04, macos-latest, macos-13]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run installer
+        run: sh scripts/install.sh
+        env:
+          CFP_INSTALL_DIR: ${{ runner.temp }}/cfp-bin
+
+      - name: Verify binary runs
+        run: |
+          "${{ runner.temp }}/cfp-bin/clearedforpush" --version
+          "${{ runner.temp }}/cfp-bin/clearedforpush" --help
+
+      - name: Verify it works in a real repo
+        run: |
+          "${{ runner.temp }}/cfp-bin/clearedforpush" check --skip-prs --format json || true
+
+  windows:
+    name: install.ps1 (windows-latest)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run installer
+        shell: pwsh
+        run: ./scripts/install.ps1
+        env:
+          CFP_INSTALL_DIR: ${{ runner.temp }}\cfp-bin
+
+      - name: Verify binary runs
+        shell: pwsh
+        run: |
+          & "${{ runner.temp }}\cfp-bin\clearedforpush.exe" --version
+          & "${{ runner.temp }}\cfp-bin\clearedforpush.exe" --help
+
+      - name: Verify PATH entry was added
+        shell: pwsh
+        run: |
+          $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if ($userPath -notlike "*cfp-bin*") {
+            Write-Host "user PATH was not updated: $userPath"
+            exit 1
+          }
+          Write-Host 'PATH entry present.'

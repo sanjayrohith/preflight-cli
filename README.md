@@ -262,27 +262,58 @@ _One command saves you a broken CI run, a context switch, and a frustrating reba
 
 ## ⬇ &nbsp;Installation
 
+### One-line install &nbsp;·&nbsp; _recommended_
+
+**Linux &amp; macOS**
+```bash
+curl -fsSL https://raw.githubusercontent.com/sanjayrohith/clearedforpush/main/scripts/install.sh | sh
+```
+
+**Windows** &nbsp;·&nbsp; _PowerShell_
+```powershell
+irm https://raw.githubusercontent.com/sanjayrohith/clearedforpush/main/scripts/install.ps1 | iex
+```
+
+No Rust toolchain needed. The installer picks the right binary for your platform,
+installs it to `~/.local/bin` (or `%LOCALAPPDATA%\Programs\clearedforpush` on Windows),
+and tells you if that directory isn't on your `PATH`.
+
+<details>
+<summary>Installer options</summary>
+
+<br/>
+
+| Variable | Default | Purpose |
+|:---|:---|:---|
+| `CFP_VERSION` | latest release | Install a specific tag, e.g. `v0.1.1` |
+| `CFP_INSTALL_DIR` | `~/.local/bin` | Install somewhere else |
+
+```bash
+# Linux / macOS
+curl -fsSL .../install.sh | CFP_INSTALL_DIR="$HOME/bin" sh
+```
+```powershell
+# Windows
+$env:CFP_INSTALL_DIR = "D:\tools"; irm .../install.ps1 | iex
+```
+
+Prefer to read before you run? The scripts are
+[`install.sh`](scripts/install.sh) and [`install.ps1`](scripts/install.ps1).
+
+</details>
+
+<br/>
+
+### Other methods
+
 <table>
 <tr>
 <td valign="top" width="50%">
 
-**Cargo** &nbsp;·&nbsp; _recommended_
+**Cargo** &nbsp;·&nbsp; _needs Rust_
 ```bash
 cargo install clearedforpush
 ```
-
-**Homebrew** &nbsp;·&nbsp; _macOS / Linux_
-```bash
-brew install sanjayrohith/tap/clearedforpush
-```
-
-**AUR** &nbsp;·&nbsp; _Arch Linux_
-```bash
-yay -S clearedforpush
-```
-
-</td>
-<td valign="top" width="50%">
 
 **From source**
 ```bash
@@ -291,15 +322,26 @@ cd clearedforpush
 cargo install --path .
 ```
 
+</td>
+<td valign="top" width="50%">
+
 **Requirements**
 - Git **2.38+** &nbsp;·&nbsp; `git --version`
 - Rust **1.70+** &nbsp;·&nbsp; _source builds only_
+
+Git 2.38 is required for `git merge-tree --write-tree`,
+which powers the conflict simulation.
 
 </td>
 </tr>
 </table>
 
-**Prebuilt binaries** &mdash; grab the latest from [Releases](https://github.com/sanjayrohith/clearedforpush/releases):
+<br/>
+
+### Manual download
+
+Grab an archive from [Releases](https://github.com/sanjayrohith/clearedforpush/releases),
+extract it, and move the binary onto your `PATH`:
 
 | Platform | Asset |
 |:---|:---|
@@ -308,12 +350,13 @@ cargo install --path .
 | ◆ &nbsp;macOS (Apple Silicon) | `clearedforpush-vX.Y.Z-aarch64-apple-darwin.tar.gz` |
 | ◆ &nbsp;Windows (x86_64) | `clearedforpush-vX.Y.Z-x86_64-pc-windows-msvc.zip` |
 
-```bash
-# Example: Linux
-curl -LO https://github.com/sanjayrohith/clearedforpush/releases/latest/download/clearedforpush-v0.1.0-x86_64-unknown-linux-musl.tar.gz
-tar xzf clearedforpush-*.tar.gz
-sudo mv clearedforpush /usr/local/bin/
-```
+On Linux, prefer the **musl** archive: it is statically linked and runs on every
+distro regardless of glibc version.
+
+> **macOS:** a binary downloaded through a browser is quarantined by Gatekeeper and
+> will refuse to open. Clear the flag with
+> `xattr -d com.apple.quarantine clearedforpush`, or just use the one-line installer,
+> which handles this for you.
 
 <br/>
 
@@ -637,7 +680,7 @@ Yes — designed to run in under 2 seconds for typical repos.
 [✓] GitHub PR awareness         conflicts against open PRs
 [✓] Better reporting            diff hunks · JSON · compact
 [✓] Configuration               .clearedforpush.toml
-[✓] Distribution                CI/CD · binaries · AUR · Homebrew
+[✓] Distribution                CI/CD · binaries · one-line installers
 [ ] CI integrations             GitHub Actions · GitLab CI templates
 ```
 
