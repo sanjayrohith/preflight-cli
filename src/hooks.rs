@@ -1,5 +1,6 @@
 use anyhow::{bail, Context, Result};
 use std::fs;
+#[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 
@@ -143,12 +144,20 @@ fn remove_clearedforpush_section(content: &str) -> String {
 }
 
 /// Make a file executable (Unix)
+#[cfg(unix)]
 fn make_executable(path: &PathBuf) -> Result<()> {
     let mut perms = fs::metadata(path)
         .context("Failed to read file metadata")?
         .permissions();
     perms.set_mode(0o755);
     fs::set_permissions(path, perms).context("Failed to set file permissions")?;
+    Ok(())
+}
+
+/// No-op on Windows: Git for Windows runs hooks through its bundled shell,
+/// which does not consult the executable bit.
+#[cfg(not(unix))]
+fn make_executable(_path: &PathBuf) -> Result<()> {
     Ok(())
 }
 
