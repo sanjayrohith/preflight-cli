@@ -1,6 +1,6 @@
 [package]
 name = "clearedforpush"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 authors = ["Cleared for Push Contributors"]
 description = "Pre-push merge conflict predictor — catch conflicts before you push, not during CI"
