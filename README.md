@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="assets/screenshot-clean.png" alt="clearedforpush check --stats" width="760"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/demo-dark.gif">
+  <source media="(prefers-color-scheme: light)" srcset="assets/demo-light.gif">
+  <img src="assets/demo-dark.gif" alt="clearedforpush simulating a merge before a push: a clean branch clears for takeoff, a conflicting one is held back with exit code 1" width="760"/>
+</picture>
 
 # Cleared for Push
 
@@ -191,6 +195,10 @@ non-zero exit code.
 ```bash
 clearedforpush check --stats
 ```
+
+<div align="center">
+<img src="assets/screenshot-clean.png" alt="clearedforpush check --stats" width="700"/>
+</div>
 
 | Symbol | Meaning |
 |:---:|:---|

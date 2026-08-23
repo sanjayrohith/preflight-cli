@@ -114,6 +114,18 @@ cargo test -- --nocapture
 - Add doc comments for public functions
 - Include examples in doc comments
 
+### README demo
+
+The animated demo at the top of the README is generated, not recorded:
+
+```bash
+python3 scripts/make-demo.py           # writes assets/demo-{dark,light}.gif
+python3 scripts/make-demo.py --theme dark --still 196   # single frame, for tweaking
+```
+
+It needs `rsvg-convert` (librsvg), `ffmpeg`, and JetBrains Mono Nerd Font.
+If the CLI output changes, edit the storyboard in `build()` and regenerate both themes.
+
 ## Questions?
 
 - Open a [Discussion](https://github.com/sanjayrohith/clearedforpush/discussions)
